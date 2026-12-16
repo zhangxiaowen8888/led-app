@@ -1,0 +1,16 @@
+# Kivy 打包中间产物
+bin/
+buildozer.spec.bak
+
+# Buildozer 本地构建目录（SDK/NDK/中间文件，别提交）
+.buildozer/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
