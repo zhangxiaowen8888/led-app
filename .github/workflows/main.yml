@@ -27,17 +27,25 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            git zip unzip openjdk-17-jdk python3-pip python3-virtualenv \
+            git zip unzip openjdk-17-jdk python3-pip python3-virtualenv python3-dev \
             autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
-            libtinfo6 cmake libffi-dev libssl-dev automake autopoint gettext
+            libtinfo6 cmake libffi-dev libssl-dev automake autopoint gettext \
+            libgtk-3-dev file patch
           sudo update-alternatives --set java /usr/lib/jvm/java-17-openjdk-amd64/bin/java
           sudo update-alternatives --set javac /usr/lib/jvm/java-17-openjdk-amd64/bin/javac
 
-      - name: Install buildozer
+      - name: Install build toolchain
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install buildozer
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "buildozer==1.6.0" "Cython==0.29.34" "kivy==2.3.1"
           buildozer --version
+          python --version
+
+      - name: Show project files
+        run: |
+          pwd
+          ls -la
+          ls -la buildozer.spec main.py
 
       - name: Cache buildozer global directory
         uses: actions/cache@v4
@@ -49,6 +57,11 @@ jobs:
 
       - name: Build debug APK
         run: buildozer -v android debug
+
+      - name: List generated APKs
+        if: always()
+        run: |
+          find . -maxdepth 4 -type f \( -name '*.apk' -o -name '*.aab' \) -print || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
